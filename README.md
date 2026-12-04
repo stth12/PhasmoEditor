@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="PhasmoEditor 3.0.0" width="1280">
+  <img src="docs/images/banner.png" alt="PhasmoEditor 3.0.1" width="1280">
 </p>
 
 <p align="center">
@@ -7,12 +7,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/stth12/PhasmoEditor/releases/download/v3.0.0/PhasmoEditor-3.0.0-win-x64.exe"><strong>Download for Windows x64</strong></a>
+  <a href="https://github.com/stth12/PhasmoEditor/releases/download/v3.0.1/PhasmoEditor-3.0.1-win-x64.exe"><strong>Download for Windows x64</strong></a>
   &nbsp; · &nbsp; <a href="docs/README.ru.md">Русский</a>
   &nbsp; · &nbsp; <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-<p align="center"><strong>Version 3.0.0 · Tested on Phasmophobia v0.19.1.0 · EN / RU</strong></p>
+<p align="center"><strong>Version 3.0.1 · ES3 support · EN / RU</strong></p>
 
 ## Features
 
@@ -29,7 +29,7 @@
 
 ## Getting started
 
-1. Download **PhasmoEditor-3.0.0-win-x64.exe** from [Releases](https://github.com/stth12/PhasmoEditor/releases/tag/v3.0.0).
+1. Download **PhasmoEditor-3.0.1-win-x64.exe** from [Releases](https://github.com/stth12/PhasmoEditor/releases/tag/v3.0.1).
 2. Close Phasmophobia and check Steam Cloud settings.
 3. Run the EXE and click **Find** or **Open…**.
 4. Select your save, change the values and click **Review and save**.

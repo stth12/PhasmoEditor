@@ -41,3 +41,8 @@ x86/
 
 _ReSharper*/
 *.DotSettings.user
+
+SaveFile*.txt
+*.bak
+
+TECHNICAL_REPORT_*.txt

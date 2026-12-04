@@ -18,13 +18,50 @@ public partial class MainWindow : Window
     private string statusKey = "Welcome";
     private object[] statusArguments = [];
     private Exception? statusError;
+    private static readonly UpdateService sharedUpdateService = new();
+    private readonly UpdateService updateService;
+    private readonly CancellationTokenSource updateCancellation = new();
+    private AvailableUpdate? availableUpdate;
     public Localization Strings => (Localization)Resources["Strings"];
     public MainWindow() : this(null) { }
-    public MainWindow(string? settingsPath)
+    public MainWindow(string? settingsPath, UpdateService? updates = null)
     {
+        updateService = updates ?? sharedUpdateService;
         InitializeComponent();
         Strings.Initialize(settingsPath);
         RefreshLanguage();
+        ContentRendered += CheckUpdates;
+        Closed += (_, _) => updateCancellation.Cancel();
+    }
+
+    private async void CheckUpdates(object? sender, EventArgs e)
+    {
+        ContentRendered -= CheckUpdates;
+        availableUpdate = await Task.Run(() => updateService.CheckOnceAsync(updateCancellation.Token));
+        if (availableUpdate is null || updateCancellation.IsCancellationRequested) return;
+        RefreshUpdate();
+        UpdateNotice.Visibility = Visibility.Visible;
+    }
+
+    private void RefreshUpdate()
+    {
+        if (availableUpdate is null) return;
+        UpdateVersions.Text = Strings.Format("UpdateVersions", availableUpdate.InstalledVersion.ToString(3), availableUpdate.Version.ToString(3));
+        UpdateNotes.Text = string.IsNullOrWhiteSpace(availableUpdate.Notes) ? Strings["UpdateNotesEmpty"] : availableUpdate.Notes;
+    }
+
+    private void LaterUpdate_Click(object sender, RoutedEventArgs e) => UpdateNotice.Visibility = Visibility.Collapsed;
+
+    private void DownloadUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (availableUpdate is null || !UpdateService.IsTrustedReleasePage(availableUpdate.ReleasePage)) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(availableUpdate.ReleasePage.AbsoluteUri) { UseShellExecute = true });
+            UpdateNotice.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        { SetStatus("BrowserFailed", availableUpdate.ReleasePage.AbsoluteUri); }
     }
 
     private void English_Click(object sender, RoutedEventArgs e) => ChangeLanguage("en");
@@ -42,6 +79,7 @@ public partial class MainWindow : Window
         LevelCurrent.Text = loaded is null ? Strings["CurrentEmpty"] : Strings.Format("CurrentValue", loaded.Level);
         PrestigeCurrent.Text = loaded is null ? Strings["CurrentEmpty"] : Strings.Format("CurrentValue", loaded.Prestige);
         Status.Text = statusError is null ? Strings.Format(statusKey, statusArguments) : Strings.Describe(statusError);
+        RefreshUpdate();
     }
     private void SetStatus(string key, params object[] arguments)
     {

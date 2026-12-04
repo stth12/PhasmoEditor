@@ -331,6 +331,20 @@
      </StackPanel>
     </ScrollViewer>
    </Grid>
+   <Border x:Name="UpdateNotice" Grid.Row="1" Panel.ZIndex="10" Style="{StaticResource Card}"
+    Visibility="Collapsed" Width="430" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="24">
+    <StackPanel>
+     <TextBlock Text="{Binding [UpdateTitle], Source={StaticResource Strings}}" FontSize="20" FontWeight="SemiBold"/>
+     <TextBlock x:Name="UpdateVersions" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,12,0,12"/>
+     <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+      <TextBlock x:Name="UpdateNotes" TextWrapping="Wrap"/>
+     </ScrollViewer>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+      <Button Content="{Binding [LaterUpdate], Source={StaticResource Strings}}" Style="{StaticResource QuietButton}" Click="LaterUpdate_Click" Margin="0,0,10,0"/>
+      <Button Content="{Binding [DownloadUpdate], Source={StaticResource Strings}}" Click="DownloadUpdate_Click"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
   </Grid>
  </Border>
 </Window>

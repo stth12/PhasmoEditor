@@ -1,7 +1,7 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json.Nodes;
+
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -39,10 +39,18 @@ internal static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--check-live-update")
+        {
+            var update = new UpdateService(installed: new Version(0, 0, 0)).CheckOnceAsync().GetAwaiter().GetResult();
+            if (update is null) { Console.Error.WriteLine("Live release metadata unavailable."); return 1; }
+            Console.WriteLine($"PASS live API: {update.Version} {update.ReleasePage}; installed assembly: {UpdateService.InstalledVersion}");
+            return 0;
+        }
         string directory = Path.Combine(Path.GetTempPath(), "PhasmoEditor-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
         {
+            RegressionTests.Run();
             var service = new SaveService();
             string path = Path.Combine(directory, "SaveFile.txt");
             const string json = """{"PlayersMoney":{"value":100,"type":"int"},"NewLevel":{"value":12},"Prestige":{"value":2},"Other":{"value":"O'Brien True False Привет"},"Flags":[true,false],"Nested":{"untouched":1.25}}""";
@@ -55,7 +63,7 @@ internal static class Program
             var changed = service.Load(path);
             Assert(changed.Money == 500 && changed.Level == 12 && changed.Prestige == 2, "Selective field update");
             foreach (var key in new[] { "Other", "Flags", "Nested" })
-                Assert(JsonNode.DeepEquals(loaded.Document[key], changed.Document[key]), "Unknown field preserved: " + key);
+                Assert(loaded.Document.Root.RequiredProperty(key).RawText == changed.Document.Root.RequiredProperty(key).RawText, "Unknown field preserved: " + key);
             byte[] firstEdit = File.ReadAllBytes(path);
             string backup2 = service.Save(changed, 600, 15, 3);
             Assert(backup1 != backup2 && File.Exists(backup1), "Backup history retained");
@@ -143,6 +151,7 @@ internal static class Program
             var corruptPreference = new PhasmoEditor.Localization();
             corruptPreference.Initialize(settingsPath);
             Assert(corruptPreference.Language == "en", "Invalid settings fall back to English");
+            UpdateUiTests.Run(window);
             // Documentation screenshots use synthetic data and an anonymized display path.
             if (args.Length > 4 && args[4] == "docs")
             {
@@ -158,6 +167,7 @@ internal static class Program
             }
             if (args.Length > 3 && args[3] == "ru")
                 russianButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            if (args.Contains("update")) UpdateUiTests.ShowPreview(window);
             var visual = (FrameworkElement)window.Content;
             int width = args.Length > 1 ? int.Parse(args[1]) : 1120;
             int height = args.Length > 2 ? int.Parse(args[2]) : 880;
